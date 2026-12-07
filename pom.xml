@@ -41,11 +41,11 @@
     <maven.compiler.release>21</maven.compiler.release>
     <jacoco.version>0.8.16</jacoco.version>
     <lombok.version>1.18.48</lombok.version>
-    <adapter-platform.version>2.0.0-SNAPSHOT</adapter-platform.version>
+    <adapter-platform.version>2.0.1-SNAPSHOT</adapter-platform.version>
     <!-- the VanillaBP Camunda 7 adapter this extension plugs into: it names the processing
          context the extension is wired with, and its engine is the one the extension adds its
          listeners to -->
-    <camunda7-adapter.version>2.0.0-SNAPSHOT</camunda7-adapter.version>
+    <camunda7-adapter.version>2.0.1-SNAPSHOT</camunda7-adapter.version>
     <camunda.version>7.24.0</camunda.version>
     <!-- the Business Cockpit itself: extensions-commons is the platform-neutral half of
          this extension and is consumed as a published artifact, never copied -->
