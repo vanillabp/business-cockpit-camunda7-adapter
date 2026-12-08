@@ -14,6 +14,14 @@
       "description": "Camunda stays manual. Client and cluster are only guaranteed compatible at equal versions, and a cluster upgrade in a customer project takes its time, so a library must never force one.",
       "matchPackageNames": ["/^io\\.camunda/", "/^org\\.camunda\\.bpm/"],
       "enabled": false
+    },
+    {
+      "description": "The modules which both platforms use take the older of the two versions which the Spring Boot BOM and the Quarkus BOM manage. Those versions move when the older BOM moves, never on their own, so Renovate leaves the files which hold them alone.",
+      "matchFileNames": [
+        "core/pom.xml",
+        "test-coverage-report/coverage-gate/pom.xml"
+      ],
+      "enabled": false
     }
   ]
 }
