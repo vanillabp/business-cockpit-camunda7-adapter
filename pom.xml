@@ -135,6 +135,11 @@
         <version>${camunda7-adapter.version}</version>
       </dependency>
       <dependency>
+        <!-- The engine the extension adds its listeners to. Neither the Spring Boot BOM nor
+             the Quarkus BOM manages it, so its version stands in this root POM, where the
+             modules of both platforms see it. Keep it at the engine version of the adapter
+             this extension plugs into. It can go once the core module takes the engine
+             through that adapter instead of declaring it. -->
         <groupId>org.camunda.bpm</groupId>
         <artifactId>camunda-engine</artifactId>
         <version>${camunda.version}</version>
