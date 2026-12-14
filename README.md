@@ -125,6 +125,11 @@ Snapshots of this repository go to the snapshot repository of Maven Central thro
 described below, and releases go to Maven Central under the groupId `io.vanillabp.businesscockpit`,
 like the rest of the Business Cockpit.
 
+The POMs which go out are flattened. Each one names every version itself and has no parent, so
+an application needs nothing else of this repository to resolve it. The parent POMs
+`businesscockpit-camunda7-adapter-parent`, `businesscockpit-camunda7-adapter-spring-boot-parent`
+and `businesscockpit-camunda7-adapter-quarkus-parent` are not uploaded to Maven Central.
+
 ## Test coverage
 
 `mvn install` writes one aggregated JaCoCo report per platform:
