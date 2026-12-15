@@ -47,8 +47,8 @@ jobs:
       github.event.workflow_run.head_branch == 'main'
       && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
-    # Reading the jobs and one log and writing one issue takes well under a minute. The
-    # limit is there for a GitHub API which does not answer.
+    # The same job in the blueprints, which reads far more jobs than the two here, took
+    # 8 seconds at the longest. The limit is there for a GitHub API which stops answering.
     timeout-minutes: 10
     permissions:
       contents: read

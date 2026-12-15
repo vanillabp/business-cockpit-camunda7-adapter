@@ -42,6 +42,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Over the last 30 pull-request builds the longest took 4.5 minutes, and over the last 30
+    # nights, which call this job, 4.9. 25 minutes is about five times that. Without a limit a
+    # step which stops moving holds the runner for the six hours GitHub gives a job.
+    timeout-minutes: 25
     permissions:
       contents: read
       packages: read

@@ -37,6 +37,9 @@ jobs:
   # waiting, and the build only then joins the group.
   publish-is-quiet:
     runs-on: ubuntu-latest
+    # The step below gives up after an hour by itself. The limit is a little above that, so
+    # the step's own message is what ends a long wait, and a hang anywhere else still ends.
+    timeout-minutes: 70
     permissions:
       actions: read
     steps:
@@ -67,6 +70,8 @@ jobs:
 
   build:
     needs: publish-is-quiet
+    # A job which calls a workflow cannot have a time limit of its own. The job it calls,
+    # 'build' of build.yaml, has one.
     # The group of the publish, see publish-snapshots.yaml. Only main publishes,
     # so it is the group of the publish of main.
     concurrency:
@@ -87,6 +92,9 @@ jobs:
     if: always()
     needs: [publish-is-quiet, build]
     runs-on: ubuntu-latest
+    # Over the last 30 nights this job took 12 seconds at the longest. The limit is there
+    # for a GitHub API which stops answering.
+    timeout-minutes: 10
     permissions:
       contents: read
       # the jobs of this run and their logs
