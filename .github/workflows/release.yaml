@@ -45,6 +45,11 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # The only release on record took 4.3 minutes, inside a release train. Outside a train
+    # the deploy uploads the bundle and waits until Maven Central has checked it, and that
+    # wait is not in the record. 60 minutes leaves room for it and still frees a runner
+    # which hangs long before the six hours GitHub gives a job.
+    timeout-minutes: 60
     permissions:
       contents: write
       pull-requests: write
