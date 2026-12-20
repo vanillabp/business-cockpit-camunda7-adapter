@@ -256,7 +256,7 @@ public class Camunda7ProcessVersionTest {
   }
 
   @Test
-  @DisplayName("Every reference the bridge answers carries the version Camunda counted")
+  @DisplayName("Every reference the bridge answers carries the version Camunda 7 counted")
   public void whatIsReadBackCarriesTheCountedVersion() throws Exception {
 
     final var aggregate = aStartedWorkflow("Yara");

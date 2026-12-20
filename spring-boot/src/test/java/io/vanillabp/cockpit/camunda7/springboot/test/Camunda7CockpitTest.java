@@ -1061,7 +1061,7 @@ public class Camunda7CockpitTest {
   }
 
   @Test
-  @DisplayName("A workflow and its user task carry the version Camunda counted for the deployed process")
+  @DisplayName("A workflow and its user task carry the version Camunda 7 counted for the deployed process")
   public void theCountedVersionIsWhatIsReported() {
 
     final var aggregate = aStartedWorkflow("Vera");
@@ -1083,14 +1083,14 @@ public class Camunda7CockpitTest {
     assertEquals(
         countedByCamunda,
         bridge().prefilledWorkflowDetails(workflows.getFirst()).orElseThrow().bpmnProcessVersion(),
-        "the workflow carries a version Camunda did not count");
+        "the workflow carries a version Camunda 7 did not count");
     assertEquals(
         countedByCamunda,
         bridge()
             .prefilledUserTaskDetails(referenceOf(aggregate, userTaskId))
             .orElseThrow()
             .bpmnProcessVersion(),
-        "the user task carries a version Camunda did not count");
+        "the user task carries a version Camunda 7 did not count");
 
   }
 
