@@ -104,7 +104,7 @@ public class Camunda7EngineCustomizingTest {
   }
 
   /**
-   * What an application which brings a history level of its own writes. Camunda lets an
+   * What an application which brings a history level of its own writes. Camunda 7 lets an
    * application register and name its own level. That is why the extension asks a level what it
    * writes, and does not go by the names of the four levels which come with the engine.
    */
@@ -182,6 +182,8 @@ public class Camunda7EngineCustomizingTest {
     assertTrue(failure.getMessage().contains("PROCESS_INSTANCE_START"), failure.getMessage());
     assertTrue(failure.getMessage().contains("PROCESS_INSTANCE_END"), failure.getMessage());
     assertTrue(failure.getMessage().contains("activity"), failure.getMessage());
+    // the engine is named with its version, so the forks of this extension can rename it
+    assertTrue(failure.getMessage().contains("Camunda 7's levels"), failure.getMessage());
     // the boot ends while the configuration is being initialized, so there is no half-built
     // engine left running against the database
     assertNull(configuration.getProcessEngine());

@@ -225,14 +225,15 @@ public class Camunda7CockpitCustomizer implements Camunda7EngineCustomizer {
             is configured with the history level '%s', and that level does not write these \
             history events: %s. The cockpit learns that a workflow started, ended or was \
             cancelled from what the engine writes about the process instance, so no business \
-            case would ever appear in it. The lowest of Camunda's levels writing all of them is \
+            case would ever appear in it. The lowest of Camunda 7's levels writing all of them is \
             '%s', and the engine's own default is '%s', so this engine was given its level by an \
-            engine plugin or by a Camunda7EngineCustomizer of this application. Configure it \
+            engine plugin or by a %s of this application. Configure it \
             with '%s' or above, or take the Business Cockpit out of the application."""
             .formatted(
                 adapterId, level.getName(), String.join(", ", missing),
                 ProcessEngineConfiguration.HISTORY_ACTIVITY,
                 ProcessEngineConfiguration.HISTORY_DEFAULT,
+                Camunda7EngineCustomizer.class.getSimpleName(),
                 ProcessEngineConfiguration.HISTORY_ACTIVITY));
 
   }

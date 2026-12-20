@@ -1061,7 +1061,7 @@ public class Camunda7CockpitTest {
   }
 
   @Test
-  @DisplayName("A workflow and its user task carry the version Camunda counted for the deployed process")
+  @DisplayName("A workflow and its user task carry the version Camunda 7 counted for the deployed process")
   public void theCountedVersionIsWhatIsReported() {
 
     final var aggregate = aStartedWorkflow("Vera");
@@ -1083,14 +1083,14 @@ public class Camunda7CockpitTest {
     assertEquals(
         countedByCamunda,
         bridge().prefilledWorkflowDetails(workflows.getFirst()).orElseThrow().bpmnProcessVersion(),
-        "the workflow carries a version Camunda did not count");
+        "the workflow carries a version Camunda 7 did not count");
     assertEquals(
         countedByCamunda,
         bridge()
             .prefilledUserTaskDetails(referenceOf(aggregate, userTaskId))
             .orElseThrow()
             .bpmnProcessVersion(),
-        "the user task carries a version Camunda did not count");
+        "the user task carries a version Camunda 7 did not count");
 
   }
 
@@ -1192,9 +1192,7 @@ public class Camunda7CockpitTest {
             TaskListener.EVENTNAME_CREATE, TaskListener.EVENTNAME_UPDATE,
             TaskListener.EVENTNAME_COMPLETE, TaskListener.EVENTNAME_DELETE)
         .forEach(eventName -> {
-          final var listeners = taskDefinition
-              .getBuiltinTaskListeners()
-              .getOrDefault(eventName, List.of());
+          final var listeners = BuiltInTaskListeners.forEvent(taskDefinition, eventName);
           assertFalse(
               listeners.isEmpty(), "no built-in listener for '%s'".formatted(eventName));
           assertInstanceOf(
@@ -1206,9 +1204,8 @@ public class Camunda7CockpitTest {
 
     // and VanillaBP wired the task before the cockpit did. A details provider which reads an
     // aggregate that a completed task has just changed depends on this order
-    final var created = taskDefinition
-        .getBuiltinTaskListeners()
-        .getOrDefault(TaskListener.EVENTNAME_CREATE, List.of());
+    final var created = BuiltInTaskListeners.forEvent(
+        taskDefinition, TaskListener.EVENTNAME_CREATE);
     assertTrue(created.size() > 1, "VanillaBP's own CREATE listener is missing: %s".formatted(created));
     assertFalse(
         created.getFirst() instanceof Camunda7UserTaskListener,
