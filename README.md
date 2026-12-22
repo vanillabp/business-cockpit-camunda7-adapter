@@ -173,6 +173,10 @@ file the run could not have written.
 `build.yaml` builds and tests a pull request, in a group per pull request, so an open pull request
 never takes the waiting run of another one out.
 
+`dependency-review.yaml` compares the dependencies of a pull request with those of `main`. It fails
+when the pull request brings in a dependency with a known vulnerability of severity high or
+critical.
+
 `publish-snapshots.yaml` publishes the snapshot, and only for a push to `main`. The
 snapshot artifacts share their coordinates, so what the other repositories compile against has to
 be what `main` holds. It runs in a group of its own, one publish at a time. A publish which is
