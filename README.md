@@ -15,6 +15,23 @@ half which runs in the workflow application. It watches the user-task and workfl
 embedded Camunda 7 engine, asks the application for the business details of what it saw, and hands
 the result to the cockpit server.
 
+1. [Status](#status)<br>
+   What the extension does today and what it builds on.
+2. [What is here](#what-is-here)<br>
+   The modules and what each one holds.
+3. [What is deliberately absent](#what-is-deliberately-absent)<br>
+   What the extension does not do, and why.
+4. [Building](#building)<br>
+   How to build and test locally.
+5. [Test coverage](#test-coverage)<br>
+   Where the coverage reports are and where the build breaks.
+6. [What CI runs](#what-ci-runs)<br>
+   The workflows and the checks of a pull request.
+7. [Noteworthy & Contributors](#noteworthy--contributors)<br>
+   Who develops VanillaBP.
+8. [License](#license)<br>
+   The license of the code.
+
 ## Status
 
 The extension is here and runs on both platforms against a real embedded Camunda 7 engine. It
@@ -171,7 +188,9 @@ file the run could not have written.
 ## What CI runs
 
 `build.yaml` builds and tests a pull request, in a group per pull request, so an open pull request
-never takes the waiting run of another one out.
+never takes the waiting run of another one out. Its job `readme-toc-check` runs the shared check of
+[maven-release-parent](https://github.com/vanillabp/maven-release-parent). It fails a README with
+four or more `##` sections and no table of contents at its top. It does not check the anchors.
 
 `dependency-review.yaml` compares the dependencies of a pull request with those of `main`. It fails
 when the pull request brings in a dependency with a known vulnerability of severity high or
