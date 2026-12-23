@@ -53,7 +53,7 @@
          all of Quarkus 3, and this root POM imports no platform BOM. The compiler's
          annotationProcessorPaths below need a version in every module, the shared core and
          the Quarkus modules included, so the version has to stand here. Keep it at the
-         version Spring Boot manages (4.1.3 manages 1.18.48). It stays until Quarkus 4 at the
+         version Spring Boot manages (4.2.1 manages 1.18.48). It stays until Quarkus 4 at the
          earliest: it can go once the Quarkus BOM manages Lombok as well, and the compiler
          takes the version from each module's dependencyManagement
          (annotationProcessorPathsUseDepMgmt). See decision 22 in DECISIONS.md. -->
@@ -158,10 +158,24 @@
              the Quarkus BOM manages it, so its version stands in this root POM, where the
              modules of both platforms see it. Keep it at the engine version of the adapter
              this extension plugs into. It can go once the core module takes the engine
-             through that adapter instead of declaring it. -->
+             through that adapter instead of declaring it.
+             The engine needs spring-beans only to read a 'camunda.cfg.xml'. Neither the adapter
+             nor this extension reads one, they build the engine configuration in code. So the
+             jar stays out of the core and out of every Quarkus application. It would come at the
+             Spring version the engine was built with, which neither the Quarkus BOM nor
+             anything else here manages. The Spring Boot module gets spring-beans through Spring
+             Boot, at the version of the Spring Boot BOM. The adapter this extension plugs into
+             excludes the jar in the same way. The tests of the core and of the Quarkus modules
+             run without it and prove that the engine does not need it. -->
         <groupId>org.camunda.bpm</groupId>
         <artifactId>camunda-engine</artifactId>
         <version>${camunda.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-beans</artifactId>
+          </exclusion>
+        </exclusions>
       </dependency>
       <!-- scope 'provided', here and at every declaration a module adds: Lombok translates
            our source and has no work left once the class file exists, so no application using
