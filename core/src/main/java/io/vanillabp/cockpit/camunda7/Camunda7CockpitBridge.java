@@ -9,6 +9,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import org.camunda.bpm.engine.ProcessEngine;
@@ -27,6 +28,7 @@ import io.vanillabp.camunda7.Camunda7Adapter;
 import io.vanillabp.camunda7.api.Camunda7EngineFacts;
 import io.vanillabp.camunda7.api.Camunda7MultiInstances;
 import io.vanillabp.camunda7.api.Camunda7TaskDefinitions;
+import io.vanillabp.camunda7.wiring.Camunda7EngineCall;
 import io.vanillabp.cockpit.extension.spi.BusinessCockpitBpmsBridge;
 import io.vanillabp.cockpit.extension.spi.UserTaskDetailsPrefill;
 import io.vanillabp.cockpit.extension.spi.UserTaskReference;
@@ -131,7 +133,9 @@ public class Camunda7CockpitBridge implements BusinessCockpitBpmsBridge {
                     .createTaskQuery()
                     .taskId(userTask.userTaskId())
                     .singleResult())
-            .map(running -> prefillOfTheRunningTask(running, userTask.bpmnProcessId())));
+            .map(running -> prefillOfTheRunningTask(running, userTask.bpmnProcessId())),
+        Camunda7CockpitBridge::foundOrNot,
+        "the user task '{}' and what is known about it", userTask.userTaskId());
 
   }
 
@@ -159,7 +163,7 @@ public class Camunda7CockpitBridge implements BusinessCockpitBpmsBridge {
               new WorkflowDetailsPrefill(
                   versionOf(instance.getProcessDefinitionId()), instance.getBusinessKey(), processNameOf(
                       definition, workflow.bpmnProcessId()), instance.getStartUserId()));
-    });
+    }, Camunda7CockpitBridge::foundOrNot, "the workflow '{}' in the history", workflow.workflowId());
 
   }
 
@@ -196,7 +200,9 @@ public class Camunda7CockpitBridge implements BusinessCockpitBpmsBridge {
                 scope.adapterId(), workflowModuleId, bpmnProcessId, scope
                     .processVersionOf(
                         instance.getProcessDefinitionId()), workflowAggregateId, instance.getId()))
-        .toList());
+        .toList(),
+        workflows -> "workflows %s".formatted(workflows.stream().map(WorkflowReference::workflowId).toList()),
+        "the workflows of BPMN process '{}' by their business key", bpmnProcessId);
 
   }
 
@@ -226,7 +232,11 @@ public class Camunda7CockpitBridge implements BusinessCockpitBpmsBridge {
             .stream()
             .map(task -> referenceOf(task, workflowModuleId, bpmnProcessId, workflowAggregateId))
             .flatMap(Optional::stream)
-            .toList());
+            .toList(),
+        tasks -> "user tasks %s".formatted(tasks.stream().map(UserTaskReference::userTaskId).toList()),
+        "the open user tasks by the business key of their workflow{}", (userTaskIds == null) || userTaskIds.isEmpty()
+            ? ""
+            : ", only %s".formatted(userTaskIds));
 
   }
 
@@ -253,7 +263,9 @@ public class Camunda7CockpitBridge implements BusinessCockpitBpmsBridge {
     return inOneEngineCommand(
         () -> Optional
             .ofNullable(theTask.singleResult())
-            .flatMap(task -> referenceOf(task, workflowModuleId, bpmnProcessId, workflowAggregateId)));
+            .flatMap(task -> referenceOf(task, workflowModuleId, bpmnProcessId, workflowAggregateId)),
+        Camunda7CockpitBridge::foundOrNot,
+        "the open user task '{}' by the business key of its workflow", userTaskId);
 
   }
 
@@ -456,15 +468,37 @@ public class Camunda7CockpitBridge implements BusinessCockpitBpmsBridge {
     * engine's services. The engine reuses a command context which is already open, so wrapping
     * them makes the five share one session and one transaction instead of taking one apiece.
    *
+   * <p>
+    * The trail names the command as one question. Its answer is said in ids, never in the values
+    * which were read.
+   *
    * @param reads What is to be read while that command is open
+   * @param answer Says what the trail names of the answer
+   * @param what What is read, in the words of the trail
+   * @param names The ids and names in those words
    * @return Whatever those reads produced
    */
   private <T> T inOneEngineCommand(
-      final Supplier<T> reads) {
+      final Supplier<T> reads,
+      final Function<T, String> answer,
+      final String what,
+      final Object... names) {
 
-    return ((ProcessEngineConfigurationImpl) engine.getProcessEngineConfiguration())
-        .getCommandExecutorTxRequired()
-        .execute(commandContext -> reads.get());
+    return Camunda7EngineCall
+        .ask(
+            () -> ((ProcessEngineConfigurationImpl) engine.getProcessEngineConfiguration())
+                .getCommandExecutorTxRequired()
+                .execute(commandContext -> reads.get()),
+            answer, what, names);
+
+  }
+
+  private static String foundOrNot(
+      final Optional<?> answer) {
+
+    return answer.isPresent()
+        ? "found"
+        : "the engine does not hold it";
 
   }
 
