@@ -2,6 +2,7 @@ package io.vanillabp.cockpit.camunda7.quarkus.it;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -12,10 +13,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import io.quarkus.test.QuarkusExtensionTest;
+import io.vanillabp.camunda7.quarkus.runtime.Camunda7QuarkusEngineRegistry;
 import io.vanillabp.camunda7.quarkus.runtime.VanillaBpCamunda7Properties;
 import io.vanillabp.cockpit.camunda7.Camunda7CockpitCustomizer;
 import io.vanillabp.cockpit.extension.spi.EventTransaction;
 import io.vanillabp.cockpit.extension.test.support.CockpitServer;
+import io.vanillabp.cockpit.extension.test.support.WhatVanillaBpLogged;
+import io.vanillabp.integration.extension.spi.resolver.TaskDeliveryLogResolver;
 import io.vanillabp.integration.test.utils.SuppressOutputExtension;
 import jakarta.inject.Inject;
 import jakarta.transaction.UserTransaction;
@@ -52,6 +56,7 @@ public class Camunda7OwnDataSourceTest {
   @RegisterExtension
   static final QuarkusExtensionTest extensionTest = TestApplication
       .forTestClass(Camunda7OwnDataSourceTest.class, "business-cockpit-own-data-source.yaml")
+      .overrideConfigKey("quarkus.log.category.\"io.vanillabp\".level", "DEBUG")
       .overrideRuntimeConfigKey(
           "vanillabp.cockpit.rest.base-url", CockpitServer.baseUrl());
 
@@ -66,6 +71,12 @@ public class Camunda7OwnDataSourceTest {
 
   @Inject
   Camunda7CockpitCustomizer customizer;
+
+  @Inject
+  Camunda7QuarkusEngineRegistry engines;
+
+  @Inject
+  TaskDeliveryLogResolver deliveryLogs;
 
   /**
    * Nothing about the rolled-back workflow reaches the cockpit server. The entry which reports it
@@ -124,6 +135,42 @@ public class Camunda7OwnDataSourceTest {
 
     assertNotNull(started.getId());
     awaitReportOf("/workflow/created", started);
+
+  }
+
+  /**
+   * This engine commits after the extension reported the end, and may still roll it back. A row with
+   * an end is deleted one day without a question to the engine, so the row must not hold this one.
+   */
+  @Test
+  @DisplayName("The end of a workflow reaches the cockpit, but VanillaBP is not told it, because the engine may roll it back")
+  public void anEndWhichMayBeRolledBackIsNotToldToVanillaBp() throws Exception {
+
+    try (var log = WhatVanillaBpLogged.onQuarkus()) {
+      transaction.begin();
+      final var aggregate = new TestAggregate();
+      aggregate.setCustomer("Tara");
+      final var started = workflowService.processes().startWorkflow(aggregate);
+      transaction.commit();
+      awaitReportOf("/usertask/created", started);
+
+      final var taskService = engines.engineFor(ADAPTER_ID).getProcessEngine().getTaskService();
+      final var userTask = taskService
+          .createTaskQuery()
+          .processInstanceBusinessKey(String.valueOf(started.getId()))
+          .singleResult();
+      taskService.complete(userTask.getId());
+
+      log.awaitStep("WORKFLOW_END_NOT_TOLD", "workflow.aggregate.id=%s".formatted(started.getId()));
+      awaitReportOf("/completed", started);
+      assertNull(
+          deliveryLogs
+              .resolveFor(TestAggregate.class)
+              .workflowStartOf("c7-cockpit", TestWorkflowService.BPMN_PROCESS_ID, String.valueOf(started.getId()))
+              .orElseThrow()
+              .taskClosedAt(),
+          "the engine may still roll this end back");
+    }
 
   }
 
