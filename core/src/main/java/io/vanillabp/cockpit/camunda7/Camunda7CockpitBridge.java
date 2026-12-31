@@ -113,6 +113,18 @@ public class Camunda7CockpitBridge implements BusinessCockpitBpmsBridge {
   }
 
   /**
+   * An engine on a data source of its own commits after the end was reported. If that commit fails, the
+   * workflow runs on. An engine on the data source of the application ends the workflow in the
+   * transaction the end is written in, so both are rolled back together.
+   */
+  @Override
+  public boolean aReportedEndMayBeRolledBack() {
+
+    return !engineFacts.joinsTheApplicationTransaction();
+
+  }
+
+  /**
    * What the cockpit shows about a user task: the values of the event being reported, or the
    * values of now where the application asks about the task.
    */
